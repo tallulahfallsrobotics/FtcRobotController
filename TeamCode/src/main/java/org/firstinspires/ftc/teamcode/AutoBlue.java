@@ -5,6 +5,12 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.Servo;
 import static org.firstinspires.ftc.teamcode.Configuration.*;
+import static com.pedropathing.api.Paths.*;
+import com.pedropathing.api.Paths;
+
+import com.pedropathing.api.PoseFactory;
+import com.pedropathing.math.Pose;
+import com.pedropathing.paths.Path;
 @Autonomous(name = "Auto Blue")
 public class AutoBlue extends LinearOpMode {
 
@@ -43,4 +49,6 @@ public class AutoBlue extends LinearOpMode {
             }
         }
     }
+
+
 }

@@ -3,11 +3,13 @@ package org.firstinspires.ftc.teamcode;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.util.Range;
 import static org.firstinspires.ftc.teamcode.Configuration.*;
+
 
 @TeleOp(name = "Drive")
 public class Drive extends LinearOpMode {
@@ -23,8 +25,8 @@ public class Drive extends LinearOpMode {
 
         DcMotor intake = hardwareMap.get(DcMotor.class, "Intake");
 
-        DcMotor middleLauncher = hardwareMap.get(DcMotor.class, "MiddleLauncher");
-        DcMotor backLauncher = hardwareMap.get(DcMotor.class, "BackLauncher");
+        DcMotorEx middleLauncher = hardwareMap.get(DcMotorEx.class, "MiddleLauncher");
+        DcMotorEx backLauncher = hardwareMap.get(DcMotorEx.class, "BackLauncher");
 
         Servo lift = hardwareMap.get(Servo.class, "Lift");
 
@@ -44,21 +46,19 @@ public class Drive extends LinearOpMode {
 
             while (opModeIsActive()) {
 
-
-
                 intake.setPower(-gamepad1.right_trigger);
 
                 if(gamepad2.a) {
-                    middleLauncher.setPower(middleLauncherPollenSpeed);
-                    backLauncher.setPower(backLauncherPollenSpeed);
+                    middleLauncher.setVelocity(middleLauncherPollenSpeed);
+                    backLauncher.setVelocity(backLauncherPollenSpeed);
                 }
                 if(gamepad2.x) {
-                    middleLauncher.setPower(middleLauncherNectarSpeed);
-                    backLauncher.setPower(backLauncherNectarSpeed);
+                    middleLauncher.setVelocity(middleLauncherNectarSpeed);
+                    backLauncher.setVelocity(backLauncherNectarSpeed);
                 }
                 if (gamepad2.b) {
-                    middleLauncher.setPower(0);
-                    backLauncher.setPower(0);
+                    middleLauncher.setVelocity(0);
+                    backLauncher.setVelocity(0);
                 }
 
                 drive(gamepad1, frontLeft, frontRight, backLeft, backRight);
