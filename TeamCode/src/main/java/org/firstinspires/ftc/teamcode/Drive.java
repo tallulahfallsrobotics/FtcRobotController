@@ -31,6 +31,7 @@ public class Drive extends LinearOpMode {
         Servo lift = hardwareMap.get(Servo.class, "Lift");
 
 
+
         frontLeft.setDirection(DcMotor.Direction.FORWARD);
         frontRight.setDirection(DcMotor.Direction.FORWARD);
         backLeft.setDirection(DcMotor.Direction.FORWARD);
@@ -38,7 +39,8 @@ public class Drive extends LinearOpMode {
 
         backLauncher.setDirection(DcMotor.Direction.REVERSE);
 
-
+        middleLauncher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        backLauncher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         waitForStart();
 
@@ -47,6 +49,10 @@ public class Drive extends LinearOpMode {
             while (opModeIsActive()) {
 
                 intake.setPower(-gamepad1.right_trigger);
+
+                lift.setPosition(gamepad2.left_trigger);
+
+
 
                 if(gamepad2.a) {
                     middleLauncher.setVelocity(middleLauncherPollenSpeed);
