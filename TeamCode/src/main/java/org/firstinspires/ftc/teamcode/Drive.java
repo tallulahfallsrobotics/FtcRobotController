@@ -37,11 +37,12 @@ public class Drive extends LinearOpMode {
 
         DcMotorEx middleLauncher = hardwareMap.get(DcMotorEx.class, "MiddleLauncher");
         DcMotorEx backLauncher = hardwareMap.get(DcMotorEx.class, "BackLauncher");
-
         middleLauncher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         backLauncher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+
         Servo lift = hardwareMap.get(Servo.class, "Lift");
-        CRServo Spinner = hardwareMap.get(CRServo.class, "Spinner");
+        Servo block = hardwareMap.get(Servo.class, "block");
+        CRServo spinner = hardwareMap.get(CRServo.class, "spinner");
 
         frontLeft.setDirection(DcMotor.Direction.FORWARD);
         frontRight.setDirection(DcMotor.Direction.FORWARD);
@@ -56,11 +57,12 @@ public class Drive extends LinearOpMode {
 
             while (opModeIsActive()) {
 
+                //=====MISC=====//
+                spinner.setPower(1);
+                intake.setPower(-gamepad2.right_trigger);
+                lift.setPosition(liftBottom - ((liftBottom-liftTop)*gamepad2.right_trigger));
 
-                Spinner.setPower(1);
-
-                intake.setPower(-gamepad1.right_trigger);
-
+                //=====LAUNCHING=====//
                 if(gamepad2.a) {
                     middleLauncher.setVelocity(middleLauncherPollenSpeed);
                     backLauncher.setVelocity(backLauncherPollenSpeed);
@@ -74,12 +76,18 @@ public class Drive extends LinearOpMode {
                     backLauncher.setVelocity(0);
                 }
 
+                //=====BLOCKING SIGH=====//
+                if (gamepad2.dpad_up){
+                    block.setPosition(1);
+                }
+                if (gamepad2.dpad_down){
+                    block.setPosition(0);
+                }
 
+                //=====DRIVING=====//
                 if(gamepad1.aWasPressed()) {
                     direction *= -1;
                 }
-
-                lift.setPosition(liftBottom - ((liftBottom-liftTop)*gamepad2.right_trigger));
 
                 drive(gamepad1, frontLeft, frontRight, backLeft, backRight);
 

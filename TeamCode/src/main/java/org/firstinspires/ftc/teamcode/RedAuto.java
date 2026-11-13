@@ -20,6 +20,7 @@ import static org.firstinspires.ftc.teamcode.Configuration.middleLauncherPollenS
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.pedropathing.paths.interpolator.Interpolator;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
@@ -33,26 +34,23 @@ public class RedAuto extends LinearOpMode {
 
     private final PoseFactory poseFactory = PoseFactory.degrees();
 
-    private final Pose start = poseFactory.of(9.257, 34.7758, 180);
-    private final Pose away = poseFactory.of(57.7497, 10.5432, 270);
-    private final Pose awayControl1 = poseFactory.of(44.9626, 47.3389, 0);
-    private final Pose point2 = poseFactory.of(57.8489, 25.1682, -90.3888);
-    private final Pose point3 = poseFactory.of(41.6565, 126.9051, 54.6098);
-    private final Pose point3Control1 = poseFactory.of(5.4868, 46.257, 0);
-    private final Pose point3Control2 = poseFactory.of(31.1674, 112.4447, 0);
-    private final Pose point4 = poseFactory.of(43.2375, 105.2687, 0);
-    private final Pose point4Segment1Heading = poseFactory.of(43.2375, 105.2687, 53);
-    private final Pose point4Segment2Start = poseFactory.of(43.2375, 105.2687, 53);
-    private final Pose point4Segment2End = poseFactory.of(43.2375, 105.2687, 0);
-    private final Pose point5 = poseFactory.of(60.8536, 130.979, 90.5717);
-    private final Pose point5Control1 = poseFactory.of(61.2726, 98.032, 0);
-    private final Pose point6 = poseFactory.of(60.2445, 110.204, 88.3208);
-    private final Pose point7 = poseFactory.of(10.7477, 114.3583, -4.7975);
+    private final Pose start = poseFactory.of(9.1392, 33.1646, 90);
+    private final Pose point1 = poseFactory.of(58.0316, 10.9948, -89.0938);
+    private final Pose point1Control1 = poseFactory.of(57.6826, 33.0634, 0);
+    private final Pose point2 = poseFactory.of(9.914, 94.8096, 0);
+    private final Pose point2Control1 = poseFactory.of(26.1702, 18.6796, 0);
+    private final Pose point2Control2 = poseFactory.of(26.7455, 95.168, 0);
+    private final Pose point2Segment1Start = poseFactory.of(9.914, 94.8096, -90);
+    private final Pose point2Segment1End = poseFactory.of(9.914, 94.8096, -90);
+    private final Pose point2Segment2Start = poseFactory.of(9.914, 94.8096, -90);
+    private final Pose point2Segment2End = poseFactory.of(9.914, 94.8096, 0);
+
 
     //private DcMotor intake;
     private DcMotorEx middleLauncher;
     private DcMotorEx backLauncher;
     private Servo lift;
+
 
     // Autonomous routine
 
@@ -85,14 +83,9 @@ public class RedAuto extends LinearOpMode {
     }
     public Command autoRoutine() {
         return sequential(
-                follow(follower, away()),
-                follow(follower, path2()),
+                follow(follower, path1()),
                 launchSequence(),
-                follow(follower, path3()),
-                follow(follower, path4()),
-                follow(follower, path5()),
-                follow(follower, path6()),
-                follow(follower, path7())
+                follow(follower, path2())
         );
     }
 
@@ -103,11 +96,12 @@ public class RedAuto extends LinearOpMode {
         follower.setPose(start);
         follower.update();
 
-        lift.setPosition(0.2);
+        lift.setPosition(liftTop);
         //intake = hardwareMap.get(DcMotor.class, "Intake");
         middleLauncher = hardwareMap.get(DcMotorEx.class, "MiddleLauncher");
         backLauncher = hardwareMap.get(DcMotorEx.class, "BackLauncher");
         lift = hardwareMap.get(Servo.class, "Lift");
+        CRServo spinner = hardwareMap.get(CRServo.class, "spinner");
 
         middleLauncher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         backLauncher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
@@ -128,35 +122,17 @@ public class RedAuto extends LinearOpMode {
                 telemetry.addData("Path number", follower.pathIndex());
             }
 
+            spinner.setPower(1);
+
             telemetry.update();
         }
     }
 
-    public Path away() {
-        return Paths.curve(start, awayControl1, away).linear(start, away);
+    public Path path1() {
+        return Paths.curve(start, point1Control1, point1).tangent();
     }
 
     public Path path2() {
-        return Paths.line(away, point2).reverseTangent();
-    }
-
-    public Path path3() {
-        return Paths.curve(point2, point3Control1, point3Control2, point3).tangent();
-    }
-
-    public Path path4() {
-        return Paths.line(point3, point4).heading(Interpolator.piecewise().until(0.249, Interpolator.constant(point4Segment1Heading)).until(1, Interpolator.linear(point4Segment2Start, point4Segment2End)));
-    }
-
-    public Path path5() {
-        return Paths.curve(point4, point5Control1, point5).tangent();
-    }
-
-    public Path path6() {
-        return Paths.line(point5, point6).reverseTangent();
-    }
-
-    public Path path7() {
-        return Paths.line(point6, point7).reverseTangent();
+        return Paths.curve(point1, point2Control1, point2Control2, point2).heading(Interpolator.piecewise().until(0.351, Interpolator.linear(point2Segment1Start, point2Segment1End)).until(1, Interpolator.linear(point2Segment2Start, point2Segment2End)));
     }
 }
