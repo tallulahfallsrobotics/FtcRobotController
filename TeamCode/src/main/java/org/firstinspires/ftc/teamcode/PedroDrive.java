@@ -23,8 +23,8 @@ public class PedroDrive extends OpMode {
         ManualDrive.driveOrHold(
                 follower,
                 -gamepad1.left_stick_y,   // forward
-                gamepad1.left_stick_x,   // strafe
-                gamepad1.right_stick_x   // turn
+                -gamepad1.left_stick_x,   // strafe
+                -gamepad1.right_stick_x   // turn
         );
 
         follower.update();

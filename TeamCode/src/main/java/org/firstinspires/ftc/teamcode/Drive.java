@@ -1,20 +1,32 @@
 package org.firstinspires.ftc.teamcode;
 
+import com.pedropathing.follower.Follower;
+import com.pedropathing.follower.ManualDrive;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+import com.qualcomm.robotcore.hardware.CRServo;
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.Servo;
 import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.Gamepad;
 import com.qualcomm.robotcore.util.Range;
 import static org.firstinspires.ftc.teamcode.Configuration.*;
 
+import org.firstinspires.ftc.teamcode.pedro.Constants;
+
 @TeleOp(name = "Drive")
 public class Drive extends LinearOpMode {
 
 
+    private Follower follower;
+
+    public static int direction = 1;
+
     @Override
     public void runOpMode() {
+
+        //follower = Constants.create(hardwareMap);
 
         DcMotor backLeft = hardwareMap.get(DcMotor.class, "BackLeft");
         DcMotor backRight = hardwareMap.get(DcMotor.class, "BackRight");
@@ -23,15 +35,18 @@ public class Drive extends LinearOpMode {
 
         DcMotor intake = hardwareMap.get(DcMotor.class, "Intake");
 
-        DcMotor middleLauncher = hardwareMap.get(DcMotor.class, "MiddleLauncher");
-        DcMotor backLauncher = hardwareMap.get(DcMotor.class, "BackLauncher");
+        DcMotorEx middleLauncher = hardwareMap.get(DcMotorEx.class, "MiddleLauncher");
+        DcMotorEx backLauncher = hardwareMap.get(DcMotorEx.class, "BackLauncher");
 
+        middleLauncher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        backLauncher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         Servo lift = hardwareMap.get(Servo.class, "Lift");
+        CRServo Spinner = hardwareMap.get(CRServo.class, "Spinner");
 
         frontLeft.setDirection(DcMotor.Direction.FORWARD);
         frontRight.setDirection(DcMotor.Direction.FORWARD);
         backLeft.setDirection(DcMotor.Direction.FORWARD);
-        backRight.setDirection(DcMotor.Direction.REVERSE);
+        backRight.setDirection(DcMotor.Direction.FORWARD);
 
         backLauncher.setDirection(DcMotor.Direction.REVERSE);
 
@@ -42,32 +57,49 @@ public class Drive extends LinearOpMode {
             while (opModeIsActive()) {
 
 
+                Spinner.setPower(1);
 
                 intake.setPower(-gamepad1.right_trigger);
 
                 if(gamepad2.a) {
-                    middleLauncher.setPower(middleLauncherPollenSpeed);
-                    backLauncher.setPower(backLauncherPollenSpeed);
+                    middleLauncher.setVelocity(middleLauncherPollenSpeed);
+                    backLauncher.setVelocity(backLauncherPollenSpeed);
                 }
                 if(gamepad2.x) {
-                    middleLauncher.setPower(middleLauncherNectarSpeed);
-                    backLauncher.setPower(backLauncherNectarSpeed);
+                    middleLauncher.setVelocity(middleLauncherNectarSpeed);
+                    backLauncher.setVelocity(backLauncherNectarSpeed);
                 }
                 if (gamepad2.b) {
-                    middleLauncher.setPower(0);
-                    backLauncher.setPower(0);
+                    middleLauncher.setVelocity(0);
+                    backLauncher.setVelocity(0);
                 }
+
+
+                if(gamepad1.aWasPressed()) {
+                    direction *= -1;
+                }
+
+                lift.setPosition(liftBottom - ((liftBottom-liftTop)*gamepad2.right_trigger));
 
                 drive(gamepad1, frontLeft, frontRight, backLeft, backRight);
 
+                /*ManualDrive.driveOrHold(
+                        follower,
+                        -gamepad1.left_stick_y,   // forward
+                        -gamepad1.left_stick_x,   // strafe
+                        -gamepad1.right_stick_x   // turn
+                );
+
+                follower.update();
+                */
                 telemetry.update();
             }
         }
     }
 
     public static void drive(Gamepad gamepad1, DcMotor FrontLeft, DcMotor FrontRight, DcMotor BackLeft, DcMotor BackRight) {
-        double y  = -gamepad1.left_stick_y;
-        double x  =  gamepad1.left_stick_x;
+        double y  = -gamepad1.left_stick_y * direction;
+        double x  =  gamepad1.left_stick_x * direction;
         double rx =  gamepad1.right_stick_x * (gamepad1.right_stick_button ? sprintRotateMaxSpeed:rotateMaxSpeed);
 
 

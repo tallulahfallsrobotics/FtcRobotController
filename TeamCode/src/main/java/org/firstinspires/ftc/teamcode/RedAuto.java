@@ -1,6 +1,5 @@
 package org.firstinspires.ftc.teamcode;
 
-import static com.pedropathing.api.Paths.*;
 import com.pedropathing.api.Paths;
 
 import com.pedropathing.api.PoseFactory;
@@ -13,14 +12,22 @@ import static com.pedropathing.ivy.Scheduler.schedule;
 import static com.pedropathing.ivy.commands.Commands.*;
 import static com.pedropathing.ivy.groups.Groups.sequential;
 import static com.pedropathing.ivy.pedro.PedroCommands.follow;
+import static org.firstinspires.ftc.teamcode.Configuration.liftBottom;
+import static org.firstinspires.ftc.teamcode.Configuration.liftTop;
+import static org.firstinspires.ftc.teamcode.Configuration.backLauncherPollenSpeed;
+import static org.firstinspires.ftc.teamcode.Configuration.middleLauncherPollenSpeed;
+
 import com.qualcomm.robotcore.eventloop.opmode.Autonomous;
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.pedropathing.paths.interpolator.Interpolator;
+import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.Servo;
 
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
-@Autonomous(name = "TestPedro", group = "TestPedro")
-public class TestPedro extends LinearOpMode {
+@Autonomous(name = "RedAuto", group = "RedAuto")
+public class RedAuto extends LinearOpMode {
 
     private Follower follower;
 
@@ -42,11 +49,45 @@ public class TestPedro extends LinearOpMode {
     private final Pose point6 = poseFactory.of(60.2445, 110.204, 88.3208);
     private final Pose point7 = poseFactory.of(10.7477, 114.3583, -4.7975);
 
+    //private DcMotor intake;
+    private DcMotorEx middleLauncher;
+    private DcMotorEx backLauncher;
+    private Servo lift;
+
     // Autonomous routine
+
+    private Command launchSequence() {
+        return sequential(
+
+                instant(() -> lift.setPosition(liftTop)),
+                instant(() ->  backLauncher.setVelocity(backLauncherPollenSpeed)),
+                instant(() -> middleLauncher.setVelocity(middleLauncherPollenSpeed)),
+
+                waitMs(1000),
+
+                instant(() -> lift.setPosition(liftBottom)),
+                waitMs(500),
+                instant(() -> lift.setPosition(liftTop)),
+
+                waitMs(500),
+                instant(() -> lift.setPosition(liftBottom)),
+                waitMs(500),
+                instant(() -> lift.setPosition(liftTop)),
+
+                waitMs(500),
+                instant(() -> lift.setPosition(liftBottom)),
+                waitMs(500),
+                instant(() -> lift.setPosition(liftTop)),
+
+                instant(() ->  backLauncher.setVelocity(0)),
+                instant(() -> middleLauncher.setVelocity(0))
+        );
+    }
     public Command autoRoutine() {
         return sequential(
                 follow(follower, away()),
                 follow(follower, path2()),
+                launchSequence(),
                 follow(follower, path3()),
                 follow(follower, path4()),
                 follow(follower, path5()),
@@ -61,6 +102,15 @@ public class TestPedro extends LinearOpMode {
         follower = Constants.create(hardwareMap);
         follower.setPose(start);
         follower.update();
+
+        lift.setPosition(0.2);
+        //intake = hardwareMap.get(DcMotor.class, "Intake");
+        middleLauncher = hardwareMap.get(DcMotorEx.class, "MiddleLauncher");
+        backLauncher = hardwareMap.get(DcMotorEx.class, "BackLauncher");
+        lift = hardwareMap.get(Servo.class, "Lift");
+
+        middleLauncher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        backLauncher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
         waitForStart();
         schedule(autoRoutine());
