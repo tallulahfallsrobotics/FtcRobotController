@@ -40,9 +40,10 @@ public class Drive extends LinearOpMode {
         middleLauncher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         backLauncher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
 
-        Servo lift = hardwareMap.get(Servo.class, "Lift");
-        Servo block = hardwareMap.get(Servo.class, "block");
+        Servo lift = hardwareMap.get(Servo.class, "lift");
+        //Servo block = hardwareMap.get(Servo.class, "block");
         CRServo spinner = hardwareMap.get(CRServo.class, "spinner");
+        Servo gate  = hardwareMap.get(Servo.class, "gate");
 
         frontLeft.setDirection(DcMotor.Direction.FORWARD);
         frontRight.setDirection(DcMotor.Direction.FORWARD);
@@ -58,8 +59,8 @@ public class Drive extends LinearOpMode {
             while (opModeIsActive()) {
 
                 //=====MISC=====//
-                spinner.setPower(1);
-                intake.setPower(-gamepad2.right_trigger);
+                //spinner.setPower(1);
+                intake.setPower(-gamepad1.right_trigger);
                 lift.setPosition(liftBottom - ((liftBottom-liftTop)*gamepad2.right_trigger));
 
                 //=====LAUNCHING=====//
@@ -76,30 +77,46 @@ public class Drive extends LinearOpMode {
                     backLauncher.setVelocity(0);
                 }
 
+                /*
                 //=====BLOCKING SIGH=====//
                 if (gamepad2.dpad_up){
-                    block.setPosition(1);
+                    block.setPosition(0.45);
                 }
                 if (gamepad2.dpad_down){
                     block.setPosition(0);
                 }
-
+                */
+                //=====GATE=====//
+                if (gamepad2.right_trigger > 0.5){
+                    gate.setPosition(0.9);
+                } else{
+                    gate.setPosition(0.8);
+                }
+                //=====SPINNER=====//
+                if (gamepad2.dpad_left){
+                    spinner.setPower(-1);
+                }
+                if (gamepad2.dpad_right){
+                    spinner.setPower(0);
+                }
                 //=====DRIVING=====//
                 if(gamepad1.aWasPressed()) {
                     direction *= -1;
                 }
 
                 drive(gamepad1, frontLeft, frontRight, backLeft, backRight);
-
-                /*ManualDrive.driveOrHold(
+                /*
+                ManualDrive.driveOrHold(
                         follower,
                         -gamepad1.left_stick_y,   // forward
                         -gamepad1.left_stick_x,   // strafe
                         -gamepad1.right_stick_x   // turn
                 );
 
-                follower.update();
-                */
+                 */
+
+                //follower.update();
+
                 telemetry.update();
             }
         }

@@ -63,19 +63,19 @@ public class RedAuto extends LinearOpMode {
 
                 waitMs(1000),
 
-                instant(() -> lift.setPosition(liftBottom)),
+                instant(() -> lift.setPosition(0.9)),
                 waitMs(500),
-                instant(() -> lift.setPosition(liftTop)),
+                instant(() -> lift.setPosition(0.8)),
 
                 waitMs(500),
-                instant(() -> lift.setPosition(liftBottom)),
+                instant(() -> lift.setPosition(0.9)),
                 waitMs(500),
-                instant(() -> lift.setPosition(liftTop)),
+                instant(() -> lift.setPosition(0.8)),
 
                 waitMs(500),
-                instant(() -> lift.setPosition(liftBottom)),
+                instant(() -> lift.setPosition(0.9)),
                 waitMs(500),
-                instant(() -> lift.setPosition(liftTop)),
+                instant(() -> lift.setPosition(0.8)),
 
                 instant(() ->  backLauncher.setVelocity(0)),
                 instant(() -> middleLauncher.setVelocity(0))
@@ -96,12 +96,14 @@ public class RedAuto extends LinearOpMode {
         follower.setPose(start);
         follower.update();
 
-        lift.setPosition(liftTop);
+
         //intake = hardwareMap.get(DcMotor.class, "Intake");
         middleLauncher = hardwareMap.get(DcMotorEx.class, "MiddleLauncher");
         backLauncher = hardwareMap.get(DcMotorEx.class, "BackLauncher");
-        lift = hardwareMap.get(Servo.class, "Lift");
+        lift = hardwareMap.get(Servo.class, "lift");
         CRServo spinner = hardwareMap.get(CRServo.class, "spinner");
+
+        lift.setPosition(liftTop);
 
         middleLauncher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
         backLauncher.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
